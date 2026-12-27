@@ -34,6 +34,33 @@ all unknown paths to `index.html` (a "rewrite" or "SPA fallback" rule):
 - `/countdown` — countdown timer
 - `/about`, `/contact`, `/privacy`, `/terms`
 
+## Put the site online (Netlify)
+
+The file `public/_redirects` holds the rewrite rule for Netlify:
+
+```
+/*  /index.html  200
+```
+
+Vite copies it to `dist/_redirects` during the build. It makes direct links such as
+`/alarm` and `/countdown` work.
+
+Option A — connect GitHub (automatic deploys):
+
+1. Sign in at https://app.netlify.com and choose **Add new site** → **Import an existing
+   project** → **GitHub**.
+2. Select the repository `mrjc251/countdown`.
+3. Set **Build command** to `npm run build` and **Publish directory** to `dist`.
+4. Click **Deploy**. Netlify builds and publishes the site. Each push to `main` deploys again.
+
+Option B — upload by hand:
+
+1. Run `npm run build`.
+2. Go to https://app.netlify.com/drop and drag the `dist` folder into the page.
+
+Upload the content of `dist/` only: `index.html`, `assets/`, `favicon.svg`, `robots.txt`,
+`sitemap.xml`, `ads.txt` and `_redirects`.
+
 ## Replace the placeholder values
 
 | Value | Where |

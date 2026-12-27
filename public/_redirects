@@ -1,0 +1,5 @@
+# Netlify rewrite rule.
+# Every page path (for example /alarm, /countdown, /about) loads index.html,
+# and the React Router in the app shows the right page.
+# Vite copies this file into dist/_redirects during the build.
+/*  /index.html  200
