@@ -72,8 +72,22 @@ Upload the content of `dist/` only: `index.html`, `assets/`, `favicon.svg`, `rob
 
 ## Configure Google AdSense
 
-Ads stay hidden until you set a real publisher ID and at least one slot ID. No
-placeholder or fake advertisement is ever shown.
+Ads stay hidden until you set a real publisher ID. No placeholder or fake advertisement is
+ever shown.
+
+The publisher ID `ca-pub-5274880953841670` is in the AdSense script tag inside
+`index.html`, and in `.env` on the owner's computer. Keep the two the same.
+`public/ads.txt` has the matching record:
+`google.com, pub-5274880953841670, DIRECT, f08c47fec0942fa0`.
+
+Because the script tag is in `index.html`, the script loads on every host, and Auto ads
+can show ads if you turn Auto ads on in AdSense.
+
+`.env` is not in the repository. For a Netlify build, add the same names as environment
+variables in Netlify (Site configuration → Environment variables): `VITE_ADSENSE_CLIENT`,
+and if you have them, `VITE_ADSENSE_SLOT_MAIN` and `VITE_ADSENSE_SLOT_TOOL`.
+
+To use the labelled banner spots in the pages, also set the slot IDs:
 
 1. Create or open your Google AdSense account and add your website.
 2. In AdSense, create display ad units. Copy the **publisher ID** (`ca-pub-…`) and the
@@ -91,15 +105,15 @@ placeholder or fake advertisement is ever shown.
    - `VITE_ADSENSE_SLOT_TOOL` — banner on the alarm and countdown pages.
 
 4. Run `npm run build` again. Vite writes the values into the built site.
-5. Open `dist/ads.txt`, or the `public/ads.txt` source, and replace it with the official
-   line from AdSense (for example:
-   `google.com, pub-1234567890123456, DIRECT, f08c47fec0942fa0`).
+5. `public/ads.txt` already has the official line for this account
+   (`google.com, pub-5274880953841670, DIRECT, f08c47fec0942fa0`). Change it only if
+   your AdSense account shows a different record.
 6. Upload the site. Check that `https://your-domain.com/ads.txt` shows that line.
 
 ### How the ad component works
 
-`src/components/AdBanner.jsx` loads the AdSense script once and inserts one responsive
-`<ins class="adsbygoogle">` unit. It reads its settings from `src/config/ads.js`, which
+`src/components/AdBanner.jsx` uses the AdSense script that `index.html` loads and
+inserts one responsive `<ins class="adsbygoogle">` unit. It reads its settings from `src/config/ads.js`, which
 checks that the IDs have a valid format. If they are missing or invalid, the component
 returns nothing, so no empty box or fake ad appears.
 

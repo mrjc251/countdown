@@ -9,8 +9,17 @@ import {
 
 const SCRIPT_ID = 'clockly-adsense-script';
 
+// The AdSense script tag sits in index.html. This also finds a script that
+// AdBanner added itself, so the script never loads twice.
+function findAdsenseScript() {
+  return (
+    document.getElementById(SCRIPT_ID) ||
+    document.querySelector('script[src*="pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"]')
+  );
+}
+
 function loadAdsenseScript(client) {
-  if (document.getElementById(SCRIPT_ID)) return;
+  if (findAdsenseScript()) return;
   const script = document.createElement('script');
   script.id = SCRIPT_ID;
   script.async = true;
@@ -54,7 +63,7 @@ export default function AdBanner({ slot = AD_SLOTS.main, format = 'auto', classN
       return undefined;
     }
 
-    const script = document.getElementById(SCRIPT_ID);
+    const script = findAdsenseScript();
     if (script) script.addEventListener('load', push, { once: true });
     const fallback = window.setTimeout(push, 2500);
     return () => window.clearTimeout(fallback);

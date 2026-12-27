@@ -1,13 +1,1 @@
-# ads.txt for Clockly
-#
-# This file is a placeholder. It is NOT active until you replace it with the
-# official record from your Google AdSense account.
-#
-# Steps:
-#   1. Sign in to Google AdSense and open "Sites".
-#   2. Find the ads.txt record for your account.
-#   3. Replace this whole file with that single line, for example:
-#        google.com, pub-1234567890123456, DIRECT, f08c47fec0942fa0
-#   4. Upload the new file to https://your-domain.com/ads.txt
-#
-# Until that line is added, no ads are shown on this website.
+google.com, pub-5274880953841670, DIRECT, f08c47fec0942fa0
