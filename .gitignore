@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Production build (make it again with: npm run build)
+dist/
+
+# Local environment values (AdSense IDs and other private settings)
+.env
+.env.local
+.env.*.local
+
+# Freebuff project files
+.freebuff/
+
+# Logs and system files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db

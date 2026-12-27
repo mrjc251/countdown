@@ -1,0 +1,117 @@
+# Clockly — Online Clock, Alarm and Countdown
+
+Clockly is a lightweight website with three tools:
+
+- **Online clock** — large live local time, date, 12/24-hour format, full-screen mode and a light/dark theme.
+- **Online alarm clock** — multiple alarms, labels, sounds, daily repeat, snooze and stop.
+- **Countdown timer** — hours, minutes and seconds, quick-start presets, pause, resume and reset.
+
+The site is built with React, Vite, plain JavaScript and CSS. It has no backend, no database and no user accounts.
+
+## Run locally
+
+```bash
+npm install
+npm run dev
+```
+
+Open the address that Vite prints (normally http://127.0.0.1:5173).
+
+## Build for production
+
+```bash
+npm run build
+npm run preview
+```
+
+The built files are in `dist/`. Upload the content of `dist/` to your web host.
+
+Because Clockly is a single-page app with these routes, configure your host to send
+all unknown paths to `index.html` (a "rewrite" or "SPA fallback" rule):
+
+- `/` — online clock
+- `/alarm` — alarm clock
+- `/countdown` — countdown timer
+- `/about`, `/contact`, `/privacy`, `/terms`
+
+## Replace the placeholder values
+
+| Value | Where |
+| --- | --- |
+| Domain name | `src/config/site.js` (`SITE_URL`), `index.html`, `public/robots.txt`, `public/sitemap.xml` |
+| Contact email | `src/config/site.js` (`CONTACT_EMAIL`) |
+| AdSense publisher ID and slot IDs | `.env` (see below) |
+| Ads.txt record | `public/ads.txt` |
+
+## Configure Google AdSense
+
+Ads stay hidden until you set a real publisher ID and at least one slot ID. No
+placeholder or fake advertisement is ever shown.
+
+1. Create or open your Google AdSense account and add your website.
+2. In AdSense, create display ad units. Copy the **publisher ID** (`ca-pub-…`) and the
+   **slot ID** (the number in `data-ad-slot`) of each unit.
+3. Copy `.env.example` to `.env` and fill in the values:
+
+   ```env
+   VITE_ADSENSE_CLIENT=ca-pub-1234567890123456
+   VITE_ADSENSE_SLOT_MAIN=1234567890
+   VITE_ADSENSE_SLOT_TOOL=1234567890
+   ```
+
+   - `VITE_ADSENSE_CLIENT` — publisher ID. Must start with `ca-pub-`.
+   - `VITE_ADSENSE_SLOT_MAIN` — banner below the clock on the home page.
+   - `VITE_ADSENSE_SLOT_TOOL` — banner on the alarm and countdown pages.
+
+4. Run `npm run build` again. Vite writes the values into the built site.
+5. Open `dist/ads.txt`, or the `public/ads.txt` source, and replace it with the official
+   line from AdSense (for example:
+   `google.com, pub-1234567890123456, DIRECT, f08c47fec0942fa0`).
+6. Upload the site. Check that `https://your-domain.com/ads.txt` shows that line.
+
+### How the ad component works
+
+`src/components/AdBanner.jsx` loads the AdSense script once and inserts one responsive
+`<ins class="adsbygoogle">` unit. It reads its settings from `src/config/ads.js`, which
+checks that the IDs have a valid format. If they are missing or invalid, the component
+returns nothing, so no empty box or fake ad appears.
+
+To add another placement, use the component with a slot ID:
+
+```jsx
+<AdBanner slot={AD_SLOTS.tool} />
+```
+
+Keep ads away from the clock, alarm and countdown controls. The small
+"Advertisement" label above each unit helps to prevent accidental clicks.
+
+## How the tools keep accurate time
+
+- **Internet time**: when the page opens, Clockly asks public time services for the
+  real UTC time (`src/utils/networkTime.js`). It tries `utctime.app`, then
+  `analogueclock.com`, then `time.io`. It measures the request time and stores the
+  offset between the internet time and the device clock. The clock, alarm and countdown
+  all use that corrected time (`nowMs()`). The page syncs again every 15 minutes, and
+  when a tab returns after a long pause. If every service fails, the page shows a
+  message and uses the device clock. All services are free and need no API key.
+- **Clock**: refreshes at every whole second of the corrected time. It never adds up
+  timer ticks, so it does not drift when the tab is hidden.
+- **Alarm**: compares the corrected time with the alarm time and fires when the alarm
+  minute falls between the last check and now. Alarms ring only while the page stays
+  open. They cannot ring after the browser closes, the device shuts down, or the
+  operating system suspends the browser.
+- **Countdown**: stores an end timestamp from the corrected time and works out the time
+  left on every update, also after a tab was inactive.
+
+Sound is made with the Web Audio API. Browsers allow sound only after a user gesture,
+so Clockly prepares audio on your first click, tap or key press.
+
+## Preferences and storage
+
+LocalStorage is used only for simple settings and alarms:
+
+- `clockly.prefs` — theme (light/dark) and 12-hour/24-hour format
+- `clockly.alarms` — saved alarms
+
+Browser notifications are optional. Clockly asks for permission only when you press the
+notification button on the alarm page.

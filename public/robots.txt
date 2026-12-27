@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Replace clockly.example.com with your real domain before you publish.
+Sitemap: https://clockly.example.com/sitemap.xml
